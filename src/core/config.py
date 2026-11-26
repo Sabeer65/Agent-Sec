@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://localhost:11434"
 
     max_iterations: int = Field(default=5, ge=1, le=10)
+    groq_timeout_seconds: float = Field(default=30.0, gt=0, le=120)
+    groq_max_retries: int = Field(default=2, ge=0, le=5)
     reports_dir: str = "reports"
     log_level: str = "INFO"
 
