@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     max_iterations: int = Field(default=5, ge=1, le=10)
     groq_timeout_seconds: float = Field(default=30.0, gt=0, le=120)
     groq_max_retries: int = Field(default=2, ge=0, le=5)
+    ollama_timeout_seconds: float = Field(default=120.0, gt=0, le=600)
     reports_dir: str = "reports"
     log_level: str = "INFO"
 
