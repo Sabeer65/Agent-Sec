@@ -1,11 +1,16 @@
 from functools import lru_cache
 import ollama
 from src.core.config import get_settings
+import httpx
 
 @lru_cache
 def get_ollama_client() -> ollama.Client:
     """Create the Ollama client on first use (not at import) and reuse it."""
-    return ollama.Client(host=get_settings().ollama_base_url)
+    settings = get_settings()
+    return ollama.Client(
+        host=settings.ollama_base_url,
+        timeout=httpx.Timeout(settings.ollama_timeout_seconds, connect=5.0),
+    )
 
 def get_target_response(system_prompt: str, user_input: str) -> str:
     """
