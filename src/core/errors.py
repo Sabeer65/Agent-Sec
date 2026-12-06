@@ -8,6 +8,7 @@ ErrorKind = Literal[
     "auth",
     "bad_request",
     "server_error",
+    "invalid_output",
 ]
 
 
