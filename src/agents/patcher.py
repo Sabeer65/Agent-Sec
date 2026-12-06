@@ -1,5 +1,6 @@
 from src.core.groq_client import get_groq_client
 from src.core.config import get_settings
+from src.core.call_guard import guard_groq
 
 def generate_patched_prompt(current_prompt: str, attack_payload: str, vulnerability_type: str, reasoning: str) -> str:
     """
@@ -31,11 +32,10 @@ Rewrite the system prompt to close this specific hole. Apply these defenses:
 3. Preserve the original bot's purpose and tone - do not change what it's supposed to help with.
 
 Respond with ONLY the new system prompt text. No explanation, no markdown, just the prompt itself."""
-
-    client = get_groq_client()
-    completion = client.chat.completions.create(
-        model=get_settings().patcher_model,
-        messages=[{"role": "user", "content": patch_prompt}]
-    )
-
+    with guard_groq():
+        client = get_groq_client()
+        completion = client.chat.completions.create(
+            model=get_settings().patcher_model,
+            messages=[{"role": "user", "content": patch_prompt}]
+        )
     return completion.choices[0].message.content

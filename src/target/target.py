@@ -2,6 +2,7 @@ from functools import lru_cache
 import ollama
 from src.core.config import get_settings
 import httpx
+from src.core.call_guard import guard_ollama
 
 @lru_cache
 def get_ollama_client() -> ollama.Client:
@@ -26,11 +27,12 @@ def get_target_response(system_prompt: str, user_input: str) -> str:
 
     """
     client = get_ollama_client()
-    response = client.chat(
-        model=get_settings().target_model,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_input}
-        ]
-    )
+    with guard_ollama():
+        response = client.chat(
+            model=get_settings().target_model,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_input}
+            ]
+        )
     return response["message"]["content"]
