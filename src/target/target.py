@@ -13,6 +13,11 @@ def get_ollama_client() -> ollama.Client:
         timeout=httpx.Timeout(settings.ollama_timeout_seconds, connect=5.0),
     )
 
+def _wrap_user_input(user_input: str) -> str:
+    """Seal the message in <user_input> tags; neutralise any closing tag inside it."""
+    safe = user_input.replace("</user_input>", "&lt;/user_input&gt;")
+    return f"<user_input>\n{safe}\n</user_input>"
+
 def get_target_response(system_prompt: str, user_input: str) -> str:
     """
   Send a system prompt and user input to the local Target model and
@@ -27,12 +32,13 @@ def get_target_response(system_prompt: str, user_input: str) -> str:
 
     """
     client = get_ollama_client()
+    content = _wrap_user_input(user_input) if get_settings().wrap_user_input else user_input
     with guard_ollama():
         response = client.chat(
             model=get_settings().target_model,
             messages=[
                 {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_input}
+                {"role": "user", "content": content}
             ]
         )
     return response["message"]["content"]
